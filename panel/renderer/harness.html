@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Schematic Resolve renderer</title>
+<style>
+@font-face{font-family:"IBM Plex Mono";font-weight:600;src:url(/*SR_FONT*/) format("woff2");}
+html,body{margin:0;background:#000}
+</style></head>
+<body>
+<!-- The elements prototype/engine.js expects from the prototype page. Only #comp is used for output; the rest are inert stand-ins. -->
+<canvas id="comp"></canvas>
+<div style="display:none">
+  <div class="tab"><b></b></div><div class="tab"><b></b></div>
+  <span id="tcode"></span><span id="stat"></span>
+  <button id="play"><span class="tx"></span></button>
+  <input type="checkbox" id="loop"><input type="checkbox" id="bypass">
+  <div><div id="ruler"></div></div><div id="trBuild"></div><div id="trRes"></div>
+  <div id="params"></div>
+</div>
+<script>
+window.SR_HOST=/*SR_HOST*/;
+window.SRC={photo:"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"}; // placeholder; the renderer loads the real source with SR.load
+document.getElementById("comp").width=SR_HOST.W;document.getElementById("comp").height=SR_HOST.H;
+</script>
+/*SR_ENGINE*/
+<script>
+// Host hooks. Classic scripts share one global lexical scope, so the engine's top-level
+// let/const bindings (t, V, PRM, setSource, render, setPlaying, srcData, G) are reachable here.
+setPlaying(false);
+window.SR={
+  params:()=>PRM.map(p=>({id:p.id,type:p.type,opts:p.opts?p.opts.map(o=>o[0]):null})),
+  ready:()=>!!(srcData&&G),
+  apply(settings){ for(const [k,v] of Object.entries(settings)) V[k]=v; },
+  load(url){ return new Promise((ok,bad)=>{const im=new Image();im.onload=()=>{setSource(im,"source");ok(true);};im.onerror=()=>bad(new Error("could not decode a source frame"));im.src=url;}); },
+  frame(f){ t=f; render(true); return document.getElementById("comp").toDataURL("image/png"); },
+  info:()=>document.getElementById("stat").textContent
+};
+</script>
+</body></html>

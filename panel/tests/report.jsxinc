@@ -1,0 +1,12 @@
+// Shows test output as a text layer in an "SR Report" comp (DoScript returns nothing and alerts are unreliable when driven by osascript).
+function srReport(title, lines) {
+  var rc = null;
+  for (var i = 1; i <= app.project.numItems; i++) if (app.project.item(i).name === "SR Report") rc = app.project.item(i);
+  if (!rc) rc = app.project.items.addComp("SR Report", 1920, 1080, 1, 1, 24);
+  while (rc.numLayers) rc.layer(1).remove();
+  var t = rc.layers.addText(title + "\r" + lines.join("\r"));
+  var d = t.property("Source Text").value; d.fontSize = 30; d.fillColor = [1, 1, 1]; d.justification = ParagraphJustification.LEFT_JUSTIFY;
+  t.property("Source Text").setValue(d);
+  t.property("Position").setValue([60, 80]);
+  rc.openInViewer();
+}

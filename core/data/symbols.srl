@@ -1,0 +1,247 @@
+# Schematic Resolve symbol library, format 1.
+#
+# One file holds the whole library: symbols (vector paths + metadata), the
+# instrument tag list and a single-stroke lettering font. v2 user libraries
+# load the same format.
+#
+# Coordinates: unit cell centred on 0,0, x right, y DOWN (canvas convention).
+# In-line symbols run left to right with pipe stubs to +-0.5 so neighbours join.
+# Proportions follow the spec: valve body 0.52 x 0.34, instrument bubble 0.60
+# across, tag letters 0.17 high (0.15 for three letters), loop numbers 0.13.
+#
+# Statements
+#   symbol <id>                 start a symbol; ends at `end`
+#   name <text>                 display name
+#   family <lines|instruments|valves|equipment>
+#   inline                      may be used on contour cells and rotated to edges
+#   variants <n>                number of drawn variants (instrument tags)
+#   stroke [dash=a,b] <path>    stroke with the Line Weight, round caps and joins
+#   fill <path>                 fill, nonzero winding
+#   text <string> <x> <y> <size>   centred single-stroke lettering
+#   tag field|line              instrument tag for the variant (letters over number);
+#                               `line` places it either side of a horizontal line
+#   tags <L> <N> | <L> <N> ...  instrument tag list (ISA-5.1 function letters, loop no.)
+#   glyph <char> <path>         single-stroke glyph on a 4 wide x 6 tall cap grid, y down
+#
+# Path commands (canvas semantics: an arc joins the current point with a line)
+#   M x y | L x y | Z
+#   CIRCLE cx cy r                      full circle starting at angle 0
+#   ARC cx cy r a0 a1 [ccw]             degrees; ccw = anticlockwise as on a canvas
+#   ELL cx cy rx ry a0 a1 [ccw]         axis-aligned ellipse arc, degrees
+#   RECT x y w h                        closed rectangle
+
+tags FT 101 | PT 102 | TIC 204 | LIC 301 | FIC 105 | PI 210 | TT 206 | LT 303 | PIC 110 | FY 107 | TI 212 | LSH 305
+
+# ---------------------------------------------------------------- Lines & fittings
+symbol pipe
+  name Process line
+  family lines
+  inline
+  stroke M -0.5 0 L 0.5 0
+end
+
+symbol flow
+  name Process line, flow arrow
+  family lines
+  inline
+  stroke M -0.5 0 L 0.5 0
+  fill M 0.13 0 L -0.08 -0.09 L -0.08 0.09 Z
+end
+
+symbol reducer
+  name Concentric reducer
+  family lines
+  inline
+  stroke M -0.5 0 L -0.14 0 M 0.14 0 L 0.5 0 M -0.14 -0.15 L 0.14 -0.08 L 0.14 0.08 L -0.14 0.15 Z
+end
+
+# ---------------------------------------------------------------- Instruments (ISA-5.1)
+symbol field
+  name Instrument, field mounted
+  family instruments
+  variants 12
+  stroke CIRCLE 0 0 0.3
+  tag field
+end
+
+symbol panel
+  name Instrument, control room
+  family instruments
+  variants 12
+  stroke CIRCLE 0 0 0.3 M -0.3 0 L 0.3 0
+  tag line
+end
+
+symbol behind
+  name Instrument, behind panel
+  family instruments
+  variants 12
+  stroke CIRCLE 0 0 0.3
+  stroke dash=0.06,0.045 M -0.3 0 L 0.3 0
+  tag line
+end
+
+symbol dcs
+  name Shared display / DCS
+  family instruments
+  variants 12
+  stroke RECT -0.3 -0.3 0.6 0.6 M 0.3 0 CIRCLE 0 0 0.3 M -0.3 0 L 0.3 0
+  tag line
+end
+
+symbol plc
+  name PLC function
+  family instruments
+  variants 12
+  stroke RECT -0.3 -0.3 0.6 0.6 M 0 -0.3 L 0.3 0 L 0 0.3 L -0.3 0 Z M -0.3 0 L 0.3 0
+  tag line
+end
+
+symbol comp
+  name Computer function
+  family instruments
+  variants 12
+  stroke M 0.324 0 L 0.162 0.280592 L -0.162 0.280592 L -0.324 0 L -0.162 -0.280592 L 0.162 -0.280592 Z M -0.324 0 L 0.324 0
+  tag line
+end
+
+# ---------------------------------------------------------------- Valves (ISO 10628-2)
+symbol gate
+  name Gate valve
+  family valves
+  inline
+  stroke M -0.5 0 L -0.26 0 M 0.26 0 L 0.5 0 M -0.26 -0.17 L 0.26 0.17 L 0.26 -0.17 L -0.26 0.17 Z
+end
+
+symbol globe
+  name Globe valve
+  family valves
+  inline
+  stroke M -0.5 0 L -0.26 0 M 0.26 0 L 0.5 0 M -0.26 -0.17 L 0.26 0.17 L 0.26 -0.17 L -0.26 0.17 Z
+  fill CIRCLE 0 0 0.065
+end
+
+symbol ball
+  name Ball valve
+  family valves
+  inline
+  stroke M -0.5 0 L -0.26 0 M 0.26 0 L 0.5 0 M -0.26 -0.17 L 0.26 0.17 L 0.26 -0.17 L -0.26 0.17 Z
+  stroke CIRCLE 0 0 0.085
+end
+
+symbol check
+  name Check valve
+  family valves
+  inline
+  stroke M -0.5 0 L -0.2 0 M 0.16 0 L 0.5 0 M -0.2 -0.17 L 0.16 0 L -0.2 0.17 Z M 0.16 -0.17 L 0.16 0.17
+end
+
+symbol gateNC
+  name Gate valve, normally closed
+  family valves
+  inline
+  stroke M -0.5 0 L -0.26 0 M 0.26 0 L 0.5 0
+  fill M -0.26 -0.17 L 0.26 0.17 L 0.26 -0.17 L -0.26 0.17 Z
+  stroke M -0.26 -0.17 L 0.26 0.17 L 0.26 -0.17 L -0.26 0.17 Z
+end
+
+symbol cvd
+  name Control valve, diaphragm actuator
+  family valves
+  inline
+  stroke M -0.5 0 L -0.26 0 M 0.26 0 L 0.5 0 M -0.26 -0.17 L 0.26 0.17 L 0.26 -0.17 L -0.26 0.17 Z M 0 0 L 0 -0.27 M -0.16 -0.27 L 0.16 -0.27 M 0.16 -0.27 ARC 0 -0.27 0.16 0 180 ccw
+end
+
+symbol cvm
+  name Control valve, motor actuator
+  family valves
+  inline
+  stroke M -0.5 0 L -0.26 0 M 0.26 0 L 0.5 0 M -0.26 -0.17 L 0.26 0.17 L 0.26 -0.17 L -0.26 0.17 Z M 0 0 L 0 -0.2 M 0.11 -0.31 CIRCLE 0 -0.31 0.11
+  text M 0 -0.305 0.14
+end
+
+symbol psv
+  name Pressure relief valve
+  family valves
+  stroke M 0 0.5 L 0 0.28 M -0.15 0.28 L 0.15 0.28 L 0 0 Z M 0.28 -0.15 L 0.28 0.15 L 0 0 Z M 0.28 0 L 0.5 0 M 0 0 L 0 -0.08 L 0.08 -0.12 L -0.08 -0.185 L 0.08 -0.25 L -0.08 -0.315 L 0 -0.4
+end
+
+# ---------------------------------------------------------------- Equipment (ISO 10628-2)
+symbol pump
+  name Centrifugal pump
+  family equipment
+  stroke M -0.5 0.02 L -0.24 0.02 M 0.24 0.02 CIRCLE 0 0.02 0.24 M 0 -0.22 L 0.42 -0.22 M -0.16 0.2 L -0.27 0.4 L 0.27 0.4 L 0.16 0.2
+end
+
+symbol compr
+  name Compressor
+  family equipment
+  stroke M 0.28 0 CIRCLE 0 0 0.28 M -0.2 -0.19 L 0.2 -0.09 M -0.2 0.19 L 0.2 0.09 M -0.5 0 L -0.28 0 M 0.28 0 L 0.5 0
+end
+
+symbol hx
+  name Heat exchanger
+  family equipment
+  stroke M 0.3 0 CIRCLE 0 0 0.3 M -0.5 0.1 L -0.22 0.1 L -0.13 -0.13 L 0 0.13 L 0.13 -0.13 L 0.22 0.1 L 0.5 0.1
+end
+
+symbol tank
+  name Storage tank, cone roof
+  family equipment
+  stroke M -0.34 -0.16 L 0 -0.34 L 0.34 -0.16 L 0.34 0.38 L -0.34 0.38 Z M -0.34 -0.16 L 0.34 -0.16
+end
+
+symbol column
+  name Tray column, 2:1 heads
+  family equipment
+  stroke M -0.18 -0.3 L -0.18 0.3 ELL 0 0.3 0.18 0.09 180 0 ccw L 0.18 -0.3 ELL 0 -0.3 0.18 0.09 0 180 ccw M -0.18 -0.2 L 0.08 -0.2 L 0.08 -0.15 M 0.18 -0.07 L -0.08 -0.07 L -0.08 -0.02 M -0.18 0.06 L 0.08 0.06 L 0.08 0.11 M 0.18 0.19 L -0.08 0.19 L -0.08 0.24
+end
+
+symbol packed
+  name Packed column
+  family equipment
+  stroke M -0.2 -0.3 L -0.2 0.3 ELL 0 0.3 0.2 0.1 180 0 ccw L 0.2 -0.3 ELL 0 -0.3 0.2 0.1 0 180 ccw M -0.2 -0.26 L 0.2 -0.26 M -0.2 -0.03 L 0.2 -0.03 M -0.2 -0.26 L -0.18 -0.03 M -0.18 -0.26 L -0.2 -0.03 M -0.2 -0.26 L -0.08 -0.03 M -0.08 -0.26 L -0.2 -0.03 M -0.2 -0.26 L 0.02 -0.03 M 0.02 -0.26 L -0.2 -0.03 M -0.12 -0.26 L 0.12 -0.03 M 0.12 -0.26 L -0.12 -0.03 M -0.02 -0.26 L 0.2 -0.03 M 0.2 -0.26 L -0.02 -0.03 M 0.08 -0.26 L 0.2 -0.03 M 0.2 -0.26 L 0.08 -0.03 M 0.18 -0.26 L 0.2 -0.03 M 0.2 -0.26 L 0.18 -0.03 M -0.2 0.03 L 0.2 0.03 M -0.2 0.26 L 0.2 0.26 M -0.2 0.03 L -0.18 0.26 M -0.18 0.03 L -0.2 0.26 M -0.2 0.03 L -0.08 0.26 M -0.08 0.03 L -0.2 0.26 M -0.2 0.03 L 0.02 0.26 M 0.02 0.03 L -0.2 0.26 M -0.12 0.03 L 0.12 0.26 M 0.12 0.03 L -0.12 0.26 M -0.02 0.03 L 0.2 0.26 M 0.2 0.03 L -0.02 0.26 M 0.08 0.03 L 0.2 0.26 M 0.2 0.03 L 0.08 0.26 M 0.18 0.03 L 0.2 0.26 M 0.2 0.03 L 0.18 0.26
+end
+
+# ---------------------------------------------------------------- Lettering
+# Single-stroke drafting lettering (in the manner of technical-pen stencils).
+# Grid: 4 units wide, 6 units cap height, y down from the cap line.
+glyph 0 M 1 0 L 3 0 L 4 1 L 4 5 L 3 6 L 1 6 L 0 5 L 0 1 Z
+glyph 1 M 0.8 1.2 L 2 0 L 2 6 M 0.6 6 L 3.4 6
+glyph 2 M 0 1 L 1 0 L 3 0 L 4 1 L 4 2.2 L 0 6 L 4 6
+glyph 3 M 0 0 L 4 0 L 2 2.6 L 3 2.6 L 4 3.6 L 4 5 L 3 6 L 1 6 L 0 5
+glyph 4 M 3 6 L 3 0 L 0 4.2 L 4 4.2
+glyph 5 M 4 0 L 0.4 0 L 0.2 2.8 L 3 2.6 L 4 3.6 L 4 5 L 3 6 L 1 6 L 0 5
+glyph 6 M 3.6 0 L 1.5 0 L 0 2.2 L 0 5 L 1 6 L 3 6 L 4 5 L 4 3.6 L 3 2.6 L 0.4 2.6
+glyph 7 M 0 0 L 4 0 L 1.4 6
+glyph 8 M 1 2.8 L 0.2 2 L 0.2 0.8 L 1 0 L 3 0 L 3.8 0.8 L 3.8 2 L 3 2.8 Z M 1 2.8 L 0 3.8 L 0 5 L 1 6 L 3 6 L 4 5 L 4 3.8 L 3 2.8
+glyph 9 M 0.4 6 L 2.5 6 L 4 3.8 L 4 1 L 3 0 L 1 0 L 0 1 L 0 2.4 L 1 3.4 L 3.6 3.4
+glyph A M 0 6 L 2 0 L 4 6 M 0.67 4 L 3.33 4
+glyph B M 0 0 L 0 6 L 3 6 L 4 5 L 4 3.8 L 3 2.9 L 0 2.9 M 0 0 L 2.8 0 L 3.7 0.8 L 3.7 2.1 L 3 2.9
+glyph C M 4 1 L 3 0 L 1 0 L 0 1 L 0 5 L 1 6 L 3 6 L 4 5
+glyph D M 0 0 L 0 6 L 2.6 6 L 4 4.6 L 4 1.4 L 2.6 0 Z
+glyph E M 4 0 L 0 0 L 0 6 L 4 6 M 0 2.9 L 3.2 2.9
+glyph F M 4 0 L 0 0 L 0 6 M 0 2.9 L 3.2 2.9
+glyph G M 4 1 L 3 0 L 1 0 L 0 1 L 0 5 L 1 6 L 3 6 L 4 5 L 4 3.2 L 2.4 3.2
+glyph H M 0 0 L 0 6 M 4 0 L 4 6 M 0 2.9 L 4 2.9
+glyph I M 0.6 0 L 3.4 0 M 2 0 L 2 6 M 0.6 6 L 3.4 6
+glyph J M 1.2 0 L 4 0 L 4 5 L 3 6 L 1 6 L 0 5
+glyph K M 0 0 L 0 6 M 4 0 L 0 3.6 M 1.2 2.6 L 4 6
+glyph L M 0 0 L 0 6 L 4 6
+glyph M M 0 6 L 0 0 L 2 3.6 L 4 0 L 4 6
+glyph N M 0 6 L 0 0 L 4 6 L 4 0
+glyph O M 1 0 L 3 0 L 4 1 L 4 5 L 3 6 L 1 6 L 0 5 L 0 1 Z
+glyph P M 0 6 L 0 0 L 3 0 L 4 1 L 4 2.2 L 3 3.2 L 0 3.2
+glyph Q M 1 0 L 3 0 L 4 1 L 4 5 L 3 6 L 1 6 L 0 5 L 0 1 Z M 2.6 4.6 L 4.2 6.4
+glyph R M 0 6 L 0 0 L 3 0 L 4 1 L 4 2.2 L 3 3.2 L 0 3.2 M 2.2 3.2 L 4 6
+glyph S M 4 1 L 3 0 L 1 0 L 0 1 L 0 2 L 1 2.9 L 3 2.9 L 4 3.8 L 4 5 L 3 6 L 1 6 L 0 5
+glyph T M 0 0 L 4 0 M 2 0 L 2 6
+glyph U M 0 0 L 0 5 L 1 6 L 3 6 L 4 5 L 4 0
+glyph V M 0 0 L 2 6 L 4 0
+glyph W M 0 0 L 0.8 6 L 2 2.4 L 3.2 6 L 4 0
+glyph X M 0 0 L 4 6 M 4 0 L 0 6
+glyph Y M 0 0 L 2 3 L 4 0 M 2 3 L 2 6
+glyph Z M 0 0 L 4 0 L 0 6 L 4 6
+glyph - M 0.8 3.2 L 3.2 3.2
+glyph . M 2 5.9 L 2 6
+glyph / M 3.6 0 L 0.4 6

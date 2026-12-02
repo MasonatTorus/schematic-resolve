@@ -1,0 +1,31 @@
+// Builds a scratch project of comps for one bit depth; rendering is done by aerender.
+var BPC = __BPC__, SRC = "__SRC__", PROJ = "__PROJ__";
+var L = [];
+var FX = "TORUS_SchematicResolve";
+function P(fx, id) { return fx.property(FX + "-" + ("0000" + id).slice(-4)); }
+try {
+  app.newProject();
+  app.project.bitsPerChannel = BPC;
+  try { app.project.workingSpace = ""; } catch (e) { L.push("ws " + e); }
+  try { app.project.linearBlending = false; } catch (e) { L.push("lb " + e); }
+  // New projects can come up linearized; these comps are display-referred.
+  try { app.project.linearizeWorkingSpace = false; } catch (e) { L.push("lin " + e); }
+  var foot = app.project.importFile(new ImportOptions(new File(SRC)));
+  function makeComp(name, look, setup) {
+    var c = app.project.items.addComp(name, 1280, 720, 1, 6, 24);
+    var l = c.layers.add(foot);
+    var fx = l.property("ADBE Effect Parade").addProperty(FX);
+    P(fx, 16).setValue(look);
+    if (setup) setup(fx, c);
+    return c;
+  }
+  makeComp("look_ink", 1); makeComp("look_blue", 2); makeComp("look_torus", 3);
+  makeComp("ink_half", 1, function (fx, c) { c.resolutionFactor = [2, 2]; });
+  makeComp("ink_quarter", 1, function (fx, c) { c.resolutionFactor = [4, 4]; });
+  makeComp("keyframed", 1, function (fx) { var bp = P(fx, 31); bp.setValueAtTime(0, 0); bp.setValueAtTime(48 / 24, 100); });
+  makeComp("sample_key", 2, function (fx) { P(fx, 40).setValue(1); P(fx, 15).setValue(12); });
+  L.push("ok bpc " + app.project.bitsPerChannel + " ws '" + app.project.workingSpace + "' lin " + app.project.linearBlending + " items " + app.project.numItems);
+} catch (e) { L.push("EXC " + e + " line " + e.line); }
+app.project.items.addFolder("LOG").comment = L.join("\n");
+app.project.save(new File(PROJ));
+app.project.close(CloseOptions.DO_NOT_SAVE_CHANGES);

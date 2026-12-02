@@ -1,0 +1,33 @@
+// Builds a scratch project for one bit depth and colour setup; aerender renders it.
+// __WS__ is the working space ("" = None), __LIN__ Linearize Working Space (true/false).
+// __STEADY__ sets Steady Motion: a still renders the same either way, so
+// flipping it gives frames After Effects' disk cache has not seen.
+var BPC = __BPC__, WS = "__WS__", LIN = __LIN__, STEADY = __STEADY__, SRC = "__SRC__", PROJ = "__PROJ__", LOG = "__LOG__";
+var L = [];
+var FX = "TORUS_SchematicResolve";
+function P(fx, id) { return fx.property(FX + "-" + ("0000" + id).slice(-4)); }
+try {
+  if (app.project) app.project.close(CloseOptions.DO_NOT_SAVE_CHANGES);
+  app.newProject();
+  app.project.bitsPerChannel = BPC;
+  app.project.workingSpace = WS;
+  app.project.linearBlending = false;
+  app.project.linearizeWorkingSpace = LIN;
+  var foot = app.project.importFile(new ImportOptions(new File(SRC)));
+  function makeComp(name, look) {
+    var c = app.project.items.addComp(name, 1280, 720, 1, 6, 24);
+    var l = c.layers.add(foot);
+    var fx = l.property("ADBE Effect Parade").addProperty(FX);
+    P(fx, 16).setValue(look);
+    P(fx, 41).setValue(STEADY);
+  }
+  makeComp("look_ink", 1); makeComp("look_blue", 2); makeComp("look_torus", 3);
+  // The footage alone: what the comp displays, for checking the source path.
+  var c = app.project.items.addComp("plain", 1280, 720, 1, 6, 24);
+  c.layers.add(foot);
+  L.push("ok bpc " + app.project.bitsPerChannel + " ws '" + app.project.workingSpace + "' linearize " +
+         app.project.linearizeWorkingSpace);
+  app.project.save(new File(PROJ));
+  app.project.close(CloseOptions.DO_NOT_SAVE_CHANGES);
+} catch (e) { L.push("EXC " + e.toString()); }
+var f = new File(LOG); f.open("w"); f.write(L.join("\n")); f.close();

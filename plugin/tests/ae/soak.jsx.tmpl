@@ -1,0 +1,44 @@
+// Builds the soak-test project (spec, soak test): a 10-minute 3840x2160 comp
+// at 24 fps of looped moving footage with Schematic Resolve applied, Steady
+// Motion on, and Cell Size, Contrast, Density, Build Progress and Resolve
+// Progress keyframed over its length. __PAPER__ sets Paper Colour, which the
+// render ignores unless Look is Custom: each pass gets its own value so After
+// Effects' disk cache cannot serve frames from an earlier pass, while the
+// output stays the same.
+var SRC = "__SRC__", PROJ = "__PROJ__", LOG = "__LOG__", PAPER = __PAPER__, SECS = __SECS__;
+var L = [];
+var FX = "TORUS_SchematicResolve";
+function P(fx, id) { return fx.property(FX + "-" + ("0000" + id).slice(-4)); }
+function keys(prop, tv) { for (var i = 0; i < tv.length; i += 2) prop.setValueAtTime(tv[i], tv[i + 1]); }
+try {
+  if (app.project) app.project.close(CloseOptions.DO_NOT_SAVE_CHANGES);
+  app.newProject();
+  app.project.bitsPerChannel = 8;
+  app.project.workingSpace = "";
+  app.project.linearBlending = false;
+  try { app.project.linearizeWorkingSpace = false; } catch (e) {}
+  var foot = app.project.importFile(new ImportOptions(new File(SRC)));
+  foot.mainSource.loop = Math.ceil(SECS / foot.duration) + 1;
+  var c = app.project.items.addComp("soak", 3840, 2160, 1, SECS, 24);
+  var l = c.layers.add(foot);
+  l.outPoint = SECS;
+  var s = 100 * Math.max(3840 / foot.width, 2160 / foot.height);
+  l.property("ADBE Transform Group").property("ADBE Scale").setValue([s, s]);
+  var fx = l.property("ADBE Effect Parade").addProperty(FX);
+  P(fx, 41).setValue(1);                                   // Steady Motion on
+  P(fx, 17).setValue([PAPER / 255, PAPER / 255, PAPER / 255]); // ignored (Look is not Custom)
+  var T = SECS;
+  keys(P(fx, 6), [0, 14, T * .25, 40, T * .5, 12, T * .75, 28, T, 18]);            // Cell Size
+  keys(P(fx, 13), [0, 90, T * .3, 220, T * .6, 120, T, 200]);                       // Contrast
+  keys(P(fx, 24), [0, 15, T * .2, 90, T * .55, 40, T * .8, 100, T, 30]);            // Density
+  keys(P(fx, 31), [0, 0, T * .15, 100, T * .5, 100, T * .6, 20, T * .7, 100]);       // Build Progress
+  keys(P(fx, 36), [0, 0, T * .3, 0, T * .45, 100, T * .55, 0, T * .85, 0, T, 100]); // Resolve Progress
+  L.push("ok comp " + c.width + "x" + c.height + " " + c.frameRate + " fps " + c.duration + " s, footage " +
+         foot.width + "x" + foot.height + " " + foot.duration + " s loop " + foot.mainSource.loop + ", scale " + s);
+  var rq = app.project.renderQueue.items.add(c);
+  L.push("OM templates: " + rq.outputModule(1).templates.join(" | "));
+  rq.remove();
+  app.project.save(new File(PROJ));
+  app.project.close(CloseOptions.DO_NOT_SAVE_CHANGES);
+} catch (e) { L.push("EXC " + e.toString() + " line " + e.line); }
+var f = new File(LOG); f.open("w"); f.write(L.join("\n")); f.close();

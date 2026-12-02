@@ -1,0 +1,10 @@
+# Example parameter file for sr_render (keys: run sr_render --dump-params)
+look = custom
+paper_colour = #f3efe6
+ink_colour = #0b3d2e
+cell_size = 14
+draw_by = symbol_choice
+connecting_lines = elbows
+signal_lines = pneumatic
+tag_prefix = 12
+line_weight = 1.1

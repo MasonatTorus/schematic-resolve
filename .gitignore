@@ -1,0 +1,13 @@
+.DS_Store
+build/
+build-*/
+node_modules/
+out/
+*.aex
+*.plugin/
+CMakeUserPresets.json
+.vscode/
+.idea/
+.vs/
+*.swp
+Thumbs.db
